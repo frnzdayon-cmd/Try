@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Monthsary 💗</title>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--blush:#ffd9e8;--pink:#ff6fa5;--berry:#a3195b;--white:#fff8fb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;overflow-x:hidden;text-align:center;font-family:Quicksand,sans-serif;font-weight:500;color:var(--berry);
+  background:radial-gradient(var(--white) 3px,transparent 4px) 0 0/34px 34px,var(--blush);padding:40px 16px 60px}
+h1,h2{font-family:'Gochi Hand',cursive;font-weight:400}
+h1{font-size:clamp(2.6rem,11vw,4.5rem)}
+h2{font-size:2rem;margin:48px 0 18px}
+section{max-width:420px;margin:0 auto}
+button{font:700 1rem Quicksand,sans-serif;background:var(--berry);color:#fff;border:0;border-radius:99px;padding:12px 24px;cursor:pointer}
+button:hover{background:var(--pink)}
+button:focus-visible{outline:3px solid var(--berry);outline-offset:3px}
+#open{margin-top:20px}
+#letter{background:var(--white);border:3px dashed var(--pink);border-radius:18px;padding:24px;margin-top:20px;line-height:1.7;min-height:80px;white-space:pre-line;text-align:left}
+#letter[hidden]{display:none}
+.polaroid{background:#fff;padding:14px 14px 10px;transform:rotate(-2deg);box-shadow:8px 10px 0 var(--pink);transition:opacity .25s,transform .25s}
+.polaroid.fade{opacity:0;transform:rotate(4deg) scale(.95)}
+.polaroid img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--blush)}
+.polaroid p{font:1.6rem 'Gochi Hand',cursive;padding-top:8px}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-top:28px}
+video{display:block;width:100%;max-height:75vh;background:#000;border:8px solid #fff;border-radius:18px;box-shadow:8px 10px 0 var(--pink)}
+#toggle{position:fixed;right:12px;bottom:12px;z-index:2;box-shadow:0 0 0 3px #fff}
+body{padding-bottom:90px}
+.heart{position:fixed;bottom:-30px;pointer-events:none;animation:up linear forwards}
+@keyframes up{to{transform:translateY(-110vh) rotate(40deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.heart{display:none}.polaroid{transition:none}}
+</style>
+</head>
+<body>
+<audio id="music" src="music.mp3" loop preload="auto"></audio>
+<button id="toggle">Play music 🎵</button>
+
+<section>
+  <h1>Happy Monthsary, my love</h1>
+  <button id="open">Open my letter babi:> 💌</button>
+  <div id="letter" hidden></div>
+
+  <h2>Our little album</h2>
+  <figure class="polaroid" id="card">
+    <img id="photo" src="" alt="">
+    <p id="caption"></p>
+  </figure>
+  <div class="nav">
+    <button id="prev">Previous</button>
+    <span id="count"></span>
+    <button id="next">Next</button>
+  </div>
+
+  <h2>A little video for you</h2>
+  <video id="video" controls playsinline preload="metadata">
+    <source src="video.mp4" type="video/mp4">
+  </video>
+</section>
+
+<script>
+/* ===== EDIT THIS PART ===== */
+const message = `Hi babi:>,
+
+Happy monthsary babiii! Thank you for everything, every late night talk, and for always choosing me. Im superduper happy:>
+
+I'm so lucky to have you. You make me happy always baby:>
+
+Just like this song bb:> 
+I knew it, I knew it.
+
+I knew it the first time you made me smile for no reason. I knew it when our random talks became my favorite part of the day.
+
+Baby, I knew you were someone I'd want to keep. Every month with you just makes me more sure.
+
+Happy monthsary. I love you! 💗
+I love you baby! 💗 `;
+
+const photos = [
+  { src: "1.jpg", caption: "Where it all started" },
+  { src: "2.jpg", caption: "My favorite smile" },
+  { src: "3.jpg", caption: "Our date day" },
+  { src: "4.jpg", caption: "You and me, always" }
+];
+/* ========================== */
+
+const $ = id => document.getElementById(id);
+let i = 0, typing = false;
+
+function placeholder(n) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500"><rect width="400" height="500" fill="#ffd9e8"/><text x="200" y="250" font-size="90" text-anchor="middle">💕</text><text x="200" y="330" font-size="28" text-anchor="middle" fill="#a3195b">Add photos/${n}.jpg</text></svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+function show() {
+  const img = $("photo");
+  img.onerror = () => { img.onerror = null; img.src = placeholder(i + 1); };
+  img.src = photos[i].src;
+  img.alt = photos[i].caption;
+  $("caption").textContent = photos[i].caption;
+  $("count").textContent = `${i + 1} of ${photos.length}`;
+}
+
+function move(step) {
+  $("card").classList.add("fade");
+  clearTimeout(move.t);
+  i = (i + step + photos.length) % photos.length;
+  move.t = setTimeout(() => { show(); $("card").classList.remove("fade"); }, 250);
+}
+
+function heart(x) {
+  const h = document.createElement("span");
+  h.className = "heart";
+  h.textContent = ["💗", "💕", "🌸", "💖"][Math.floor(Math.random() * 4)];
+  h.style.left = (x ?? Math.random() * 95) + "vw";
+  h.style.fontSize = 14 + Math.random() * 22 + "px";
+  h.style.animationDuration = 4 + Math.random() * 4 + "s";
+  document.body.appendChild(h);
+  h.onanimationend = () => h.remove();
+}
+
+const music = $("music");
+music.volume = 0.5;
+music.onplay = () => $("toggle").textContent = "Pause music ⏸️";
+music.onpause = () => $("toggle").textContent = "Play music 🎵";
+const playMusic = () => music.play().catch(() => {});
+$("toggle").onclick = () => music.paused ? playMusic() : music.pause();
+
+// pause the song while the video plays, then bring it back
+let resume = false;
+$("video").addEventListener("play", () => { resume = resume || !music.paused; music.pause(); });
+const back = () => { if (resume) playMusic(); resume = false; };
+$("video").addEventListener("pause", back);
+$("video").addEventListener("ended", back);
+
+$("open").onclick = () => {
+  playMusic();
+  if (typing) return;
+  typing = true;
+  $("open").hidden = true;
+  $("letter").hidden = false;
+  for (let k = 0; k < 30; k++) setTimeout(heart, k * 60);
+  const chars = Array.from(message);
+  let c = 0;
+  const t = setInterval(() => {
+    $("letter").textContent += chars[c++];
+    if (c >= chars.length) clearInterval(t);
+  }, 35);
+};
+
+$("prev").onclick = () => move(-1);
+$("next").onclick = () => move(1);
+document.addEventListener("keydown", e => {
+  if (e.target.id === "video") return;
+  if (e.key === "ArrowLeft") move(-1);
+  if (e.key === "ArrowRight") move(1);
+});
+let startX = 0;
+$("card").addEventListener("touchstart", e => startX = e.touches[0].clientX, { passive: true });
+$("card").addEventListener("touchend", e => {
+  const d = e.changedTouches[0].clientX - startX;
+  if (Math.abs(d) > 40) move(d < 0 ? 1 : -1);
+});
+document.addEventListener("click", e => heart(e.clientX / innerWidth * 100));
+setInterval(heart, 700);
+show();
+</script>
+</body>
+</html>
